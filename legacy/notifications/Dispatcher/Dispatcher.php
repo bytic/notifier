@@ -3,8 +3,10 @@
 namespace ByTIC\Notifications\Dispatcher;
 
 use ByTIC\Notifications\ChannelManager;
+use ByTIC\Notifier\Symfony\SymfonyChannel;
 use Nip\Collections\Collection;
 use Nip\Records\AbstractModels\Record;
+use Symfony\Component\Notifier\Notification\Notification as SymfonyNotification;
 
 /**
  * Class NotificationSender
@@ -43,9 +45,13 @@ class Dispatcher implements DispatcherInterface
     /**
      * @inheritdoc
      */
-    public function sendNow($notifiables, $notification, array $channels = null)
+    public function sendNow($notifiables, $notification, ?array $channels = null)
     {
         $notifiables = $this->formatNotifiables($notifiables);
+        if ($notification instanceof SymfonyNotification) {
+            $this->sendSymfony($notifiables, $notification, $channels ?: [SymfonyChannel::ANY]);
+            return;
+        }
         $original = clone $notification;
         foreach ($notifiables as $notifiable) {
             $notificationId = microtime();
@@ -104,5 +110,17 @@ class Dispatcher implements DispatcherInterface
 //            new Events\NotificationSent($notifiable, $notification, $channel, $response)
 //        );
         return $response;
+    }
+
+    /**
+     * A notification that was written for Symfony goes to its notifier as it is.
+     */
+    private function sendSymfony($notifiables, SymfonyNotification $notification, array $channels): void
+    {
+        foreach ($notifiables as $notifiable) {
+            foreach ($channels as $channel) {
+                (new SymfonyChannel($channel))->sendSymfony($notifiable, $notification);
+            }
+        }
     }
 }

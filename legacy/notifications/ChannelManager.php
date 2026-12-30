@@ -5,6 +5,7 @@ namespace ByTIC\Notifications;
 use ByTIC\Notifications\Channels\AbstractChannel;
 use ByTIC\Notifications\Channels\EmailDbChannel;
 use ByTIC\Notifications\Dispatcher\Dispatcher;
+use ByTIC\Notifier\Symfony\SymfonyChannel;
 use Nip\Collection;
 use Nip\Utility\Traits\SingletonTrait;
 
@@ -95,6 +96,9 @@ class ChannelManager
     protected function createChannel($channel)
     {
         $method = 'create' . ucfirst($channel) . 'Channel';
+        if (!method_exists($this, $method) && !method_exists($this, '__call')) {
+            return new SymfonyChannel((string) $channel);
+        }
 
         return $this->$method();
     }

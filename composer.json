@@ -22,8 +22,12 @@
   "require-dev": {
     "bytic/application": "^1.0||^2.0",
     "bytic/dispatcher": "^1.0||^2.0",
+    "bytic/router": "^1.0||^2.0",
     "bytic/staging": "^1.0||^2.0",
     "bytic/phpqatools": "^1.0"
+  },
+  "suggest": {
+    "symfony/slack-notifier": "One of the packages with a transport for the channels \"chat\" and \"sms\""
   },
   "minimum-stability": "dev",
   "prefer-stable": false,

@@ -31,6 +31,7 @@ class NotificationFactoryTest extends AbstractTest
      * @param $trigger
      * @dataProvider generateNotificationNameData
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('generateNotificationNameData')]
     public function testGenerateNotificationName($class, $target, $trigger, $recipient)
     {
         app()->set('app', new Application());
@@ -40,7 +41,7 @@ class NotificationFactoryTest extends AbstractTest
     /**
      * @return array
      */
-    public function generateNotificationNameData()
+    public static function generateNotificationNameData()
     {
         return [
             [

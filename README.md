@@ -52,8 +52,11 @@ return [
 ];
 ```
 
-E-mails then go through `bytic/mail`, with the sender from `config/mail.php`. The channel `browser` needs
-FrameworkBundle.
+The channel `browser` needs FrameworkBundle.
+
+E-mails go through `bytic/mail`, with the sender from `config/mail.php`. With FrameworkBundle, this needs
+`bytic/application` 2.4, and Symfony's own mailer is used instead once `framework.mailer` has a DSN. Set the sender for
+it under `framework.mailer.envelope.sender`.
 
 ### Inspiration
 * https://github.com/fazland/Notifire

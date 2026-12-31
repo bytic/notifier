@@ -207,4 +207,18 @@ class SymfonyChannelTest extends AbstractTest
 
         return $user;
     }
+
+    public function testEmailChannelForFrameworkBundle()
+    {
+        $mailer = $this->withoutNotifier();
+        NotifierFactory::createEmailChannel()->notify(
+            (new SymfonyNotification('Hello'))->content('Text'),
+            new \Symfony\Component\Notifier\Recipient\Recipient('ana@example.com')
+        );
+        self::assertSame('shop@example.com', $mailer->sent[0]->getFrom()[0]->getAddress());
+
+        Container::setInstance(new Container());
+        $this->expectException(\LogicException::class);
+        NotifierFactory::createEmailChannel();
+    }
 }

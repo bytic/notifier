@@ -42,12 +42,36 @@ final class NotifierFactory
                 $channels['push'] = new PushChannel($transport);
             }
         }
-        $mailer = $container->has('mailer') ? $container->get('mailer') : null;
-        if ($mailer instanceof MailerInterface) {
-            $channels['email'] = new MailerChannel($mailer, self::config('mail.from'));
+        $email = self::findEmailChannel();
+        if ($email !== null) {
+            $channels['email'] = $email;
         }
 
         return new Notifier($channels);
+    }
+
+    /**
+     * The channel "email" on bytic/mail. bytic/application gives it to the notifier of FrameworkBundle when
+     * framework.mailer is not configured.
+     */
+    public static function createEmailChannel(): MailerChannel
+    {
+        $channel = self::findEmailChannel();
+        if ($channel === null) {
+            throw new \LogicException(
+                'Notifications by e-mail need a mailer. Configure config/mail.php of bytic/mail, or framework.mailer.'
+            );
+        }
+
+        return $channel;
+    }
+
+    private static function findEmailChannel(): ?MailerChannel
+    {
+        $container = Container::getInstance();
+        $mailer = $container->has('mailer') ? $container->get('mailer') : null;
+
+        return $mailer instanceof MailerInterface ? new MailerChannel($mailer, self::config('mail.from')) : null;
     }
 
     private static function config(string $key): array

@@ -18,17 +18,11 @@ use Symfony\Component\Notifier\Recipient\RecipientInterface;
  */
 final class MailerChannel implements ChannelInterface
 {
-    private $mailer;
-
-    private $from;
-
     /**
      * @param array{address?: string, name?: string} $from The sender of e-mails that have none
      */
-    public function __construct(MailerInterface $mailer, array $from = [])
+    public function __construct(private readonly MailerInterface $mailer, private readonly array $from = [])
     {
-        $this->mailer = $mailer;
-        $this->from = $from;
     }
 
     public function notify(
@@ -52,7 +46,7 @@ final class MailerChannel implements ChannelInterface
             }
         }
 
-        $this->mailer->send($email, $message !== null ? $message->getEnvelope() : null);
+        $this->mailer->send($email, $message?->getEnvelope());
     }
 
     public function supports(Notification $notification, RecipientInterface $recipient): bool

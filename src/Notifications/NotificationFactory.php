@@ -3,6 +3,7 @@
 namespace ByTIC\Notifier\Notifications;
 
 use ByTIC\Notifications\Notification;
+use ByTIC\Notifier\Exceptions\NotificationClassNotFoundException;
 use Nip\Container\Container;
 
 /**
@@ -11,7 +12,6 @@ use Nip\Container\Container;
  */
 class NotificationFactory
 {
-
     /**
      * @param $target
      * @param $trigger
@@ -22,8 +22,17 @@ class NotificationFactory
     public static function create($target, $trigger, $recipient, $params = [])
     {
         $class = static::generateNotificationName($target, $trigger, $recipient);
-        $notification = new $class(...$params);
-        return $notification;
+        if (!class_exists($class)) {
+            throw new NotificationClassNotFoundException(sprintf(
+                'Create the class "%s" for the notification "%s" of "%s" to "%s".',
+                $class,
+                $trigger,
+                $target,
+                $recipient
+            ));
+        }
+
+        return new $class(...$params);
     }
 
     /**

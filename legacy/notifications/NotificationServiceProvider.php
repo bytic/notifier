@@ -13,7 +13,6 @@ use Nip\Container\ServiceProviders\Providers\AbstractServiceProvider;
  */
 class NotificationServiceProvider extends AbstractServiceProvider
 {
-
     /**
      * @inheritdoc
      */
@@ -27,11 +26,12 @@ class NotificationServiceProvider extends AbstractServiceProvider
     {
         $manager = new ChannelManager();
         $this->getContainer()->share(ChannelInterface::class, $manager);
+        $this->getContainer()->share(ChannelManager::class, $manager);
     }
 
     protected function registerDispatcher()
     {
-        $dispatcher = new Dispatcher(app(ChannelInterface::class));
+        $dispatcher = new Dispatcher($this->getContainer()->get(ChannelInterface::class));
         $this->getContainer()->share(DispatcherInterface::class, $dispatcher);
     }
 
@@ -40,6 +40,6 @@ class NotificationServiceProvider extends AbstractServiceProvider
      */
     public function provides()
     {
-        return [ChannelInterface::class, DispatcherInterface::class];
+        return [ChannelInterface::class, ChannelManager::class, DispatcherInterface::class];
     }
 }

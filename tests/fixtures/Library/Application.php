@@ -8,7 +8,6 @@ namespace ByTIC\Notifier\Tests\Fixtures\Library;
  */
 class Application extends \Nip\Application\Application
 {
-
     /**
      * @inheritdoc
      */

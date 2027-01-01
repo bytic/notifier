@@ -3,6 +3,7 @@
 namespace ByTIC\Notifier\Tests\Notifications;
 
 use ByTIC\Notifications\Notification;
+use ByTIC\Notifier\Exceptions\NotificationClassNotFoundException;
 use ByTIC\Notifier\Notifications\NotificationFactory;
 use ByTIC\Notifier\Tests\AbstractTest;
 use ByTIC\Notifier\Tests\Fixtures\Library\Application;
@@ -13,7 +14,6 @@ use ByTIC\Notifier\Tests\Fixtures\Library\Application;
  */
 class NotificationFactoryTest extends AbstractTest
 {
-
     public function testCreateWithOneParam()
     {
         app()->set('app', new Application());
@@ -51,5 +51,14 @@ class NotificationFactoryTest extends AbstractTest
                 'org_supporters'
             ],
         ];
+    }
+
+    public function testMissingClassIsNamed()
+    {
+        app()->set('app', new Application());
+
+        $this->expectException(NotificationClassNotFoundException::class);
+        $this->expectExceptionMessage('Fixtures\Notifications\Orders\Paid\CustomersNotification');
+        NotificationFactory::create('orders', 'paid', 'customer');
     }
 }

@@ -13,7 +13,6 @@ use Nip\Container\ServiceProviders\Providers\AbstractServiceProvider;
  */
 class NotificationServiceProvider extends AbstractServiceProvider
 {
-
     /**
      * @inheritdoc
      */

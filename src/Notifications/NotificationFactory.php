@@ -12,7 +12,6 @@ use Nip\Container\Container;
  */
 class NotificationFactory
 {
-
     /**
      * @param $target
      * @param $trigger

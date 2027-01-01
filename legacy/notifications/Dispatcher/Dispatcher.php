@@ -16,7 +16,6 @@ use Symfony\Component\Notifier\Notification\Notification as SymfonyNotification;
  */
 class Dispatcher implements DispatcherInterface
 {
-
     /**
      * The notification manager instance.
      *

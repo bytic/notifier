@@ -14,7 +14,6 @@ use ByTIC\Notifier\Tests\Fixtures\Library\Application;
  */
 class NotificationFactoryTest extends AbstractTest
 {
-
     public function testCreateWithOneParam()
     {
         app()->set('app', new Application());

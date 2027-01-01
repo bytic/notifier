@@ -10,7 +10,6 @@ use Nip\Records\RecordManager;
  */
 trait BuilderAwareTrait
 {
-
     /**
      * @param $type
      * @return bool

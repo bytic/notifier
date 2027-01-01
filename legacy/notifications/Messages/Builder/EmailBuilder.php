@@ -17,7 +17,6 @@ use Nip\Records\Locator\ModelLocator;
  */
 abstract class EmailBuilder extends GenericBuilder
 {
-
     /**
      * Model of notifiable trait
      *

@@ -12,7 +12,6 @@ use ReflectionClass;
  */
 trait HasMessageBuilderTrait
 {
-
     /**
      * @param string $type
      * @return mixed

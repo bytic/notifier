@@ -88,6 +88,20 @@ class ChannelManagerTest extends AbstractTest
         self::assertSame($manager, $container->get(ChannelManager::class));
     }
 
+    public function testFallbackInstanceBelongsToTheContainer()
+    {
+        $channels = [];
+        foreach (['first', 'second'] as $name) {
+            $channel = $channels[$name] = new RecordingChannel();
+            $config = new Config(['notifier' => ['channels' => ['log' => function () use ($channel) {
+                return $channel;
+            }]]]);
+            $this->container()->set('config', $config);
+
+            self::assertSame($channels[$name], ChannelManager::instance()->channel('log'));
+        }
+    }
+
     public function testNotifyWithoutProvider()
     {
         $this->container();

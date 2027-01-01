@@ -10,6 +10,7 @@ use ByTIC\Notifier\Symfony\SymfonyChannel;
 use ByTIC\Notifier\Utility\Services;
 use InvalidArgumentException;
 use Nip\Collection;
+use Nip\Container\Container;
 use Nip\Utility\Traits\SingletonTrait;
 
 /**
@@ -35,6 +36,13 @@ class ChannelManager
     private $extensions = [];
 
     /**
+     * The managers of containers that have none registered.
+     *
+     * @var \WeakMap<Container, array<class-string, static>>|null
+     */
+    private static $fallbacks = null;
+
+    /**
      * The manager of the application, so that its channels are known everywhere.
      *
      * @return static
@@ -43,7 +51,21 @@ class ChannelManager
     {
         $manager = Services::find(ChannelInterface::class);
 
-        return $manager instanceof static ? $manager : static::sharedInstance();
+        if ($manager instanceof static) {
+            return $manager;
+        }
+        $container = Container::getInstance();
+        if ($container === null) {
+            return static::sharedInstance();
+        }
+
+        // One for each container, because the channels come from its configuration
+        self::$fallbacks ??= new \WeakMap();
+        $managers = self::$fallbacks[$container] ?? [];
+        $managers[static::class] ??= new static();
+        self::$fallbacks[$container] = $managers;
+
+        return $managers[static::class];
     }
 
     public function __construct()

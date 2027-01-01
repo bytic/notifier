@@ -1,9 +1,14 @@
 {
   "name": "bytic/notifier",
-  "description": "notifier module for bytic library",
+  "description": "Notifications for bytic applications, by e-mail and through Symfony Notifier",
   "license": "MIT",
   "type": "library",
-  "keywords": [],
+  "keywords": [
+    "bytic",
+    "notifications",
+    "notifier",
+    "symfony"
+  ],
   "authors": [
     {
       "name": "Gabriel Solomon",
@@ -12,25 +17,34 @@
   ],
   "homepage": "https://github.com/bytic/notifier",
   "require": {
-    "php": "^7.2 || ^8.0",
-    "bytic/mail": "^1.0||^2.0",
-    "bytic/models-smart-properties": "^1.0||^2.0",
-    "bytic/orm": "^0.9 || ^1.0 || ^2.0",
+    "php": "^8.1",
+    "bytic/collections": "^1.0 || ^2.0",
+    "bytic/container": "^1.0 || ^2.0",
+    "bytic/inflector": "^1.0 || ^2.0",
+    "bytic/mail": "^1.0 || ^2.0",
+    "bytic/models-smart-properties": "^1.0 || ^2.0",
+    "bytic/orm": "^1.0 || ^2.0",
     "bytic/package-base": "^1.0 || ^2.0",
-    "symfony/notifier": "^5.0||^6.0 || ^7.0 || ^8.0"
+    "bytic/utility": "^1.0 || ^2.0",
+    "symfony/mailer": "^6.4 || ^7.0 || ^8.0",
+    "symfony/mime": "^6.4 || ^7.0 || ^8.0",
+    "symfony/notifier": "^6.4 || ^7.0 || ^8.0"
   },
   "require-dev": {
-    "bytic/application": "^1.0||^2.0",
-    "bytic/dispatcher": "^1.0||^2.0",
-    "bytic/router": "^1.0||^2.0",
-    "bytic/staging": "^1.0||^2.0",
-    "bytic/phpqatools": "^1.0"
+    "bytic/application": "^1.0 || ^2.0",
+    "bytic/config": "^1.0 || ^2.0",
+    "bytic/dispatcher": "^1.0 || ^2.0",
+    "bytic/phpqatools": "^1.0",
+    "bytic/router": "^1.0 || ^2.0",
+    "bytic/staging": "^1.0 || ^2.0"
   },
   "suggest": {
+    "bytic/mail-module": "The table of e-mails that the channel \"emailDb\" writes to",
+    "bytic/notifier-builder": "Notifications whose texts and recipients are edited in the administration",
     "symfony/slack-notifier": "One of the packages with a transport for the channels \"chat\" and \"sms\""
   },
   "minimum-stability": "dev",
-  "prefer-stable": false,
+  "prefer-stable": true,
   "autoload": {
     "psr-4": {
       "ByTIC\\Notifier\\": "src/"
@@ -52,5 +66,8 @@
       "phpstan/extension-installer": true,
       "bytic/phpqatools": true
     }
+  },
+  "scripts": {
+    "test": "phpunit"
   }
 }

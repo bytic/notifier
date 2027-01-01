@@ -2,7 +2,9 @@
 
 namespace ByTIC\Notifications;
 
+use ByTIC\Notifications\Dispatcher\Dispatcher;
 use ByTIC\Notifications\Dispatcher\DispatcherInterface;
+use ByTIC\Notifier\Utility\Services;
 
 /**
  * Class Notifiable
@@ -22,7 +24,9 @@ trait Notifiable
      */
     public function notify($notification)
     {
-        app(DispatcherInterface::class)->send($this, $notification);
+        // Works also when the application does not list NotificationServiceProvider
+        $dispatcher = Services::find(DispatcherInterface::class) ?? new Dispatcher(ChannelManager::instance());
+        $dispatcher->send($this, $notification);
     }
 
     /**

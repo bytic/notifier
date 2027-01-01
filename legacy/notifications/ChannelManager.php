@@ -3,9 +3,12 @@
 namespace ByTIC\Notifications;
 
 use ByTIC\Notifications\Channels\AbstractChannel;
+use ByTIC\Notifications\Channels\ChannelInterface;
 use ByTIC\Notifications\Channels\EmailDbChannel;
 use ByTIC\Notifications\Dispatcher\Dispatcher;
 use ByTIC\Notifier\Symfony\SymfonyChannel;
+use ByTIC\Notifier\Utility\Services;
+use InvalidArgumentException;
 use Nip\Collection;
 use Nip\Utility\Traits\SingletonTrait;
 
@@ -15,7 +18,9 @@ use Nip\Utility\Traits\SingletonTrait;
  */
 class ChannelManager
 {
-    use SingletonTrait;
+    use SingletonTrait {
+        instance as private sharedInstance;
+    }
 
     /**
      * The array of created "drivers".
@@ -23,7 +28,24 @@ class ChannelManager
      * @var AbstractChannel[]
      */
     protected $channels = null;
-    
+
+    /**
+     * @var array<string, callable|string|ChannelInterface>
+     */
+    private $extensions = [];
+
+    /**
+     * The manager of the application, so that its channels are known everywhere.
+     *
+     * @return static
+     */
+    public static function instance()
+    {
+        $manager = Services::find(ChannelInterface::class);
+
+        return $manager instanceof static ? $manager : static::sharedInstance();
+    }
+
     public function __construct()
     {
         $this->channels = new Collection();
@@ -39,6 +61,22 @@ class ChannelManager
     }
 
     /**
+     * Adds a channel, or replaces one. The key "channels" in config/notifier.php does the same.
+     *
+     * @param string $name The name that notifications return from via()
+     * @param callable|string|ChannelInterface $channel A channel, its class, or a function that creates it
+     *
+     * @return $this
+     */
+    public function extend(string $name, $channel)
+    {
+        $this->extensions[$name] = $channel;
+        $this->channels->unset($name);
+
+        return $this;
+    }
+
+    /**
      * Get a driver instance.
      *
      * @param  string $channel
@@ -51,7 +89,12 @@ class ChannelManager
         // here and cache it so we can return it next time very quickly. If there is
         // already a driver created by this name, we'll just return that instance.
         if (!$this->hasChannel($channel)) {
-            $this->addChannel($channel, $this->createChannel($channel));
+            $custom = $this->createCustomChannel((string) $channel);
+            if ($custom !== null) {
+                $this->channels->set($channel, $custom);
+            } else {
+                $this->addChannel($channel, $this->createChannel($channel));
+            }
         }
 
         return $this->getChannel($channel);
@@ -84,6 +127,28 @@ class ChannelManager
     protected function getChannel($channel)
     {
         return $this->channels->get($channel);
+    }
+
+    private function createCustomChannel(string $name): ?ChannelInterface
+    {
+        $channel = $this->extensions[$name] ?? Services::config('notifier.channels')[$name] ?? null;
+        if ($channel === null) {
+            return null;
+        }
+        if (is_string($channel) && class_exists($channel)) {
+            $channel = Services::find($channel) ?? new $channel();
+        } elseif (!$channel instanceof ChannelInterface && is_callable($channel)) {
+            $channel = $channel();
+        }
+        if (!$channel instanceof ChannelInterface) {
+            throw new InvalidArgumentException(sprintf(
+                'The notification channel "%s" must be a %s, its class, or a function that creates it.',
+                $name,
+                ChannelInterface::class
+            ));
+        }
+
+        return $channel;
     }
 
     /**

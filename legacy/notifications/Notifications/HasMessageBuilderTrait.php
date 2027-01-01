@@ -3,6 +3,8 @@
 namespace ByTIC\Notifications\Notifications;
 
 use ByTIC\Notifications\Messages\Builder\EmailBuilder;
+use LogicException;
+use ReflectionClass;
 
 /**
  * Trait HasMessageBuilderTrait
@@ -17,9 +19,16 @@ trait HasMessageBuilderTrait
      */
     public function generateMessageBuilder($type = 'mail')
     {
-        $class = $this->generateMessageBuilderClass();
-        $builder = new $class();
-        return $builder;
+        $class = $this->generateMessageBuilderClass($type) ?: $this->generateMessageBuilderClass();
+        if ($class === null || !class_exists($class) || (new ReflectionClass($class))->isAbstract()) {
+            throw new LogicException(sprintf(
+                'The notification "%s" has no builder for its e-mail. Return the class of one from '
+                . 'generateMailBuilderClass(), or return channels other than "emailDb" from via().',
+                get_class($this)
+            ));
+        }
+
+        return new $class();
     }
 
     /**
